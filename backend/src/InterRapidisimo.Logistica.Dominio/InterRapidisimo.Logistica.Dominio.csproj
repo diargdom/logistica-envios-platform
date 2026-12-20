@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Capa de Dominio 100% pura: sin dependencias de infraestructura ni paquetes externos -->
+</Project>
