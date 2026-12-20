@@ -9,6 +9,11 @@
 
 ## Diagrama de Arquitectura Completa (AWS)
 
+![Arquitectura AWS — Plataforma Logística Inter Rapidísimo](./arquitectura-aws-inter-rapidisimo.jpg)
+
+<details>
+<summary>Ver fuente del diagrama en Mermaid</summary>
+
 ```mermaid
 flowchart TB
     User["Operador / E-Commerce"] --> R53["Route 53 (DNS HTTPS)"]
@@ -101,6 +106,8 @@ flowchart TB
     DLQRem -.->|"Alarma > 0 mensajes"| CW
     IAM -.-> AppSub
 ```
+
+</details>
 
 ## Cómo se Garantiza Cada Requerimiento No Funcional
 
