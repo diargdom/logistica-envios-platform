@@ -1,0 +1,447 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-6 lg:grid-cols-12" novalidate>
+  <div class="space-y-6 lg:col-span-8">
+    <!-- SECCIÓN REMITENTE -->
+    <section formGroupName="remitente" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">1. Datos del Remitente (Origen)</h2>
+          <p class="text-xs text-slate-500">La factura de venta se emitirá siempre a nombre del remitente.</p>
+        </div>
+        <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+          Titular Factura
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="sm:col-span-1">
+          <label class="block text-xs font-semibold text-slate-700">Tipo Documento *</label>
+          <select
+            formControlName="tipoDocumento"
+            class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          >
+            @for (tipo of tiposDocumento; track tipo) {
+              <option [value]="tipo">{{ tipo }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="sm:col-span-1 lg:col-span-3">
+          <label class="block text-xs font-semibold text-slate-700">Número de Documento *</label>
+          <input
+            type="text"
+            formControlName="numeroDocumento"
+            [appDocumentoSegunTipo]="tipoDocRemitente()"
+            [placeholder]="tipoDocRemitente() === 'Pasaporte' ? 'Alfanumérico (ej. AB123456)' : 'Solo dígitos numéricos'"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.remitente.controls.numeroDocumento.touched && form.controls.remitente.controls.numeroDocumento.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Número inválido para {{ tipoDocRemitente() }}.</p>
+          }
+        </div>
+
+        <!-- 4 casillas independientes de nombres y apellidos -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Primer Nombre *</label>
+          <input
+            type="text"
+            formControlName="primerNombre"
+            appSoloLetras
+            placeholder="Ej. Carlos"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.remitente.controls.primerNombre.touched && form.controls.remitente.controls.primerNombre.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Obligatorio (solo letras).</p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Segundo Nombre</label>
+          <input
+            type="text"
+            formControlName="segundoNombre"
+            appSoloLetras
+            placeholder="Opcional"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Primer Apellido *</label>
+          <input
+            type="text"
+            formControlName="primerApellido"
+            appSoloLetras
+            placeholder="Ej. Peña"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.remitente.controls.primerApellido.touched && form.controls.remitente.controls.primerApellido.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Obligatorio (solo letras).</p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Segundo Apellido</label>
+          <input
+            type="text"
+            formControlName="segundoApellido"
+            appSoloLetras
+            placeholder="Opcional"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700">Ciudad Origen *</label>
+          <select
+            formControlName="ciudadId"
+            class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          >
+            <option [ngValue]="0" disabled>Seleccione una capital...</option>
+            @for (ciudad of ciudades(); track ciudad.id) {
+              <option [ngValue]="ciudad.id">{{ ciudad.nombre }} ({{ ciudad.departamento }})</option>
+            }
+          </select>
+          @if (form.controls.remitente.controls.ciudadId.touched && form.controls.remitente.controls.ciudadId.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Seleccione la ciudad de origen.</p>
+          }
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700">Teléfono *</label>
+          <input
+            type="text"
+            formControlName="telefono"
+            appSoloNumeros
+            maxlength="15"
+            placeholder="Ej. 3203167772"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.remitente.controls.telefono.touched && form.controls.remitente.controls.telefono.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Solo dígitos (7 a 15 caracteres, sin espacios).</p>
+          }
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-4">
+          <label class="block text-xs font-semibold text-slate-700">Dirección de Origen *</label>
+          <input
+            type="text"
+            formControlName="direccion"
+            appAlfanumericoDireccion
+            placeholder="Ej. Calle 45 # 12-34"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.remitente.controls.direccion.touched && form.controls.remitente.controls.direccion.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Obligatoria (alfanumérico, espacios, # y -).</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN DESTINATARIO -->
+    <section formGroupName="destinatario" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-4 border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-900">2. Datos del Destinatario (Destino)</h2>
+        <p class="text-xs text-slate-500">Persona o entidad que recibirá el paquete en la ciudad de destino.</p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="sm:col-span-1">
+          <label class="block text-xs font-semibold text-slate-700">Tipo Documento *</label>
+          <select
+            formControlName="tipoDocumento"
+            class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          >
+            @for (tipo of tiposDocumento; track tipo) {
+              <option [value]="tipo">{{ tipo }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="sm:col-span-1 lg:col-span-3">
+          <label class="block text-xs font-semibold text-slate-700">Número de Documento *</label>
+          <input
+            type="text"
+            formControlName="numeroDocumento"
+            [appDocumentoSegunTipo]="tipoDocDestinatario()"
+            [placeholder]="tipoDocDestinatario() === 'Pasaporte' ? 'Alfanumérico (ej. AB123456)' : 'Solo dígitos numéricos'"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.destinatario.controls.numeroDocumento.touched && form.controls.destinatario.controls.numeroDocumento.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Número inválido para {{ tipoDocDestinatario() }}.</p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Primer Nombre *</label>
+          <input
+            type="text"
+            formControlName="primerNombre"
+            appSoloLetras
+            placeholder="Ej. María"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.destinatario.controls.primerNombre.touched && form.controls.destinatario.controls.primerNombre.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Obligatorio (solo letras).</p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Segundo Nombre</label>
+          <input
+            type="text"
+            formControlName="segundoNombre"
+            appSoloLetras
+            placeholder="Opcional"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Primer Apellido *</label>
+          <input
+            type="text"
+            formControlName="primerApellido"
+            appSoloLetras
+            placeholder="Ej. Ñáñez"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.destinatario.controls.primerApellido.touched && form.controls.destinatario.controls.primerApellido.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Obligatorio (solo letras).</p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Segundo Apellido</label>
+          <input
+            type="text"
+            formControlName="segundoApellido"
+            appSoloLetras
+            placeholder="Opcional"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700">Ciudad Destino *</label>
+          <select
+            formControlName="ciudadId"
+            class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          >
+            <option [ngValue]="0" disabled>Seleccione una capital...</option>
+            @for (ciudad of ciudades(); track ciudad.id) {
+              <option [ngValue]="ciudad.id">{{ ciudad.nombre }} ({{ ciudad.departamento }})</option>
+            }
+          </select>
+          @if (form.controls.destinatario.controls.ciudadId.touched && form.controls.destinatario.controls.ciudadId.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Seleccione la ciudad de destino.</p>
+          }
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700">Teléfono *</label>
+          <input
+            type="text"
+            formControlName="telefono"
+            appSoloNumeros
+            maxlength="15"
+            placeholder="Ej. 3109876543"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.destinatario.controls.telefono.touched && form.controls.destinatario.controls.telefono.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Solo dígitos (7 a 15 caracteres, sin espacios).</p>
+          }
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-4">
+          <label class="block text-xs font-semibold text-slate-700">Dirección de Destino *</label>
+          <input
+            type="text"
+            formControlName="direccion"
+            appAlfanumericoDireccion
+            placeholder="Ej. Carrera 70 # 10-20"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+          @if (form.controls.destinatario.controls.direccion.touched && form.controls.destinatario.controls.direccion.invalid) {
+            <p class="mt-1 text-[11px] text-red-600">Obligatoria (alfanumérico, espacios, # y -).</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN PAQUETE -->
+    <section formGroupName="paquete" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="mb-4 border-b border-slate-100 pb-3">
+        <h2 class="text-base font-bold text-slate-900">3. Dimensiones, Peso y Valor Declarado del Paquete</h2>
+        @if (configuracion(); as cfg) {
+          <p class="text-xs text-slate-500">
+            Límite volumétrico: ≤ {{ cfg.limiteVolumetricoM3 }} m³ · Tope valor declarado: ≤ {{ cfg.valorDeclaradoMaximo | currency: 'COP':'symbol-narrow':'1.0-0' }}
+          </p>
+        }
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Largo (m) *</label>
+          <input
+            type="text"
+            formControlName="largoM"
+            appSoloDecimal
+            placeholder="0.4"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Ancho (m) *</label>
+          <input
+            type="text"
+            formControlName="anchoM"
+            appSoloDecimal
+            placeholder="0.3"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Alto (m) *</label>
+          <input
+            type="text"
+            formControlName="altoM"
+            appSoloDecimal
+            placeholder="0.2"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Peso (kg) *</label>
+          <input
+            type="text"
+            formControlName="pesoKg"
+            appSoloDecimal
+            placeholder="4"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700">Valor Declarado (COP) *</label>
+          <input
+            type="text"
+            formControlName="valorDeclarado"
+            appSoloNumeros
+            placeholder="80000"
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+          />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PANEL LATERAL: LIQUIDACIÓN REACTIVA EN TIEMPO REAL (SIGNALS) -->
+  <aside class="lg:col-span-4">
+    <div class="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Liquidación en Vivo</h3>
+          <p class="text-[11px] text-slate-500">Parámetros cargados desde BD</p>
+        </div>
+        <button
+          type="button"
+          (click)="refrescarTarifas.emit()"
+          [disabled]="refrescandoTarifas()"
+          class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50"
+          title="Recargar tarifas y porcentajes desde base de datos"
+        >
+          {{ refrescandoTarifas() ? 'Actualizando...' : 'Actualizar BD' }}
+        </button>
+      </div>
+
+      @if (precalculo().mensajeBloqueo; as bloqueo) {
+        <div class="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-xs font-semibold text-red-800">
+          {{ bloqueo }}
+        </div>
+      }
+
+      <dl class="mt-4 space-y-2.5 text-sm">
+        <div class="flex items-center justify-between">
+          <dt class="text-slate-600">Volumen calculado</dt>
+          <dd
+            class="font-mono font-semibold"
+            [class.text-red-600]="precalculo().excedeVolumen"
+            [class.text-slate-900]="!precalculo().excedeVolumen"
+          >
+            {{ precalculo().volumenM3 | number: '1.3-4' }} m³
+          </dd>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <dt class="text-slate-600">Valor Bruto (Peso)</dt>
+          <dd class="font-mono font-semibold text-slate-900">
+            {{ precalculo().valorBruto | currency: 'COP':'symbol-narrow':'1.2-2' }}
+          </dd>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <dt class="text-slate-600">
+            Cargo Valor Declarado
+            @if (precalculo().porcentajeValorDeclarado > 0) {
+              <span class="text-xs text-amber-700">({{ precalculo().porcentajeValorDeclarado }}%)</span>
+            }
+          </dt>
+          <dd class="font-mono font-semibold text-slate-900">
+            {{ precalculo().cargoValorDeclarado | currency: 'COP':'symbol-narrow':'1.2-2' }}
+          </dd>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-100 pt-2.5">
+          <dt class="font-semibold text-slate-700">Subtotal Liquidado</dt>
+          <dd class="font-mono font-bold text-slate-900">
+            {{ precalculo().subtotal | currency: 'COP':'symbol-narrow':'1.2-2' }}
+          </dd>
+        </div>
+
+        <div class="flex items-center justify-between">
+          <dt class="text-slate-600">IVA ({{ precalculo().porcentajeIva }}%)</dt>
+          <dd class="font-mono font-semibold text-slate-900">
+            {{ precalculo().valorIva | currency: 'COP':'symbol-narrow':'1.2-2' }}
+          </dd>
+        </div>
+
+        <div class="flex items-center justify-between rounded-xl bg-slate-950 px-4 py-3 text-white">
+          <dt class="text-xs font-bold uppercase tracking-wider text-amber-300">Total a Pagar</dt>
+          <dd class="font-mono text-lg font-black text-white">
+            {{ precalculo().totalPagar | currency: 'COP':'symbol-narrow':'1.2-2' }}
+          </dd>
+        </div>
+      </dl>
+
+      @if (configuracion(); as cfg) {
+        <div class="mt-4 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600">
+          <p class="font-semibold text-slate-700">Reglas activas desde BD:</p>
+          <p class="mt-1">
+            Base: {{ cfg.tarifaBase | currency: 'COP':'symbol-narrow':'1.0-0' }} (≤ {{ cfg.pesoBaseKg }} kg) ·
+            Kg adicional: {{ cfg.valorKgAdicional | currency: 'COP':'symbol-narrow':'1.0-0' }}
+          </p>
+        </div>
+      }
+
+      <div class="mt-5 flex flex-col gap-2">
+        <button
+          type="submit"
+          [disabled]="enviando() || ventaBloqueada()"
+          class="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-black text-slate-950 shadow-sm transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500"
+        >
+          {{ enviando() ? 'Registrando venta...' : 'Confirmar y Liquidar Envío' }}
+        </button>
+        <button
+          type="button"
+          (click)="limpiarFormulario()"
+          class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          Limpiar formulario
+        </button>
+      </div>
+    </div>
+  </aside>
+</form>

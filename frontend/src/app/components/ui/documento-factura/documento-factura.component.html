@@ -1,0 +1,121 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 print:static print:bg-white print:p-0">
+  <div class="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl print:max-h-none print:overflow-visible print:rounded-none print:shadow-none">
+    <div class="no-print flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-3">
+      <span class="text-sm font-semibold text-slate-700">Vista previa — Factura de Venta</span>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          (click)="imprimir()"
+          class="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+        >
+          Imprimir Factura
+        </button>
+        <button
+          type="button"
+          (click)="cerrar.emit()"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+
+    <article class="p-8 text-slate-900">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-900 pb-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-600">Inter Rapidísimo S.A.</p>
+          <h2 class="text-2xl font-black tracking-tight text-slate-950">FACTURA DE VENTA</h2>
+          <p class="text-xs text-slate-500">NIT: 800.251.569-7 · Régimen Responsable de IVA</p>
+          <p class="mt-1 text-xs text-slate-500">
+            Fecha de emisión: {{ envio().fechaRegistroUtc | date: 'dd/MM/yyyy HH:mm' }}
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-300 bg-slate-50 px-5 py-2.5 text-right">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Factura No.</p>
+          <p class="font-mono text-lg font-black text-slate-950">FV-{{ envio().numeroRemesa }}</p>
+          <p class="text-[11px] text-slate-600">Remesa asociada: {{ envio().numeroRemesa }}</p>
+        </div>
+      </div>
+
+      <!-- Factura emitida SIEMPRE a nombre del remitente -->
+      <section class="mt-6 rounded-xl border border-slate-300 bg-slate-50/70 p-4">
+        <h3 class="border-b border-slate-200 pb-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
+          Titular de la Factura (Remitente)
+        </h3>
+        <div class="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+          <p><span class="font-semibold">Cliente:</span> {{ envio().remitente.nombreCompleto }}</p>
+          <p>
+            <span class="font-semibold">Identificación:</span>
+            {{ envio().remitente.tipoDocumento }} {{ envio().remitente.numeroDocumento }}
+          </p>
+          <p><span class="font-semibold">Ciudad:</span> {{ envio().remitente.ciudadNombre }}</p>
+          <p><span class="font-semibold">Teléfono:</span> {{ envio().remitente.telefono }}</p>
+          <p class="sm:col-span-2"><span class="font-semibold">Dirección:</span> {{ envio().remitente.direccion }}</p>
+        </div>
+      </section>
+
+      <section class="mt-5">
+        <table class="w-full border-collapse text-xs">
+          <thead>
+            <tr class="border-b-2 border-slate-900 bg-slate-100 text-left">
+              <th class="px-3 py-2 font-bold">Concepto</th>
+              <th class="px-3 py-2 font-bold">Detalle</th>
+              <th class="px-3 py-2 text-right font-bold">Valor (COP)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="px-3 py-2.5 font-medium">Flete / Valor Bruto por Peso</td>
+              <td class="px-3 py-2.5 text-slate-600">
+                Ruta {{ envio().remitente.ciudadNombre }} → {{ envio().destinatario.ciudadNombre }} ·
+                {{ envio().pesoKg | number: '1.0-3' }} kg · {{ envio().volumenM3 | number: '1.3-4' }} m³
+              </td>
+              <td class="px-3 py-2.5 text-right font-mono font-semibold">
+                {{ envio().valorBruto | currency: 'COP':'symbol-narrow':'1.2-2' }}
+              </td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2.5 font-medium">Cargo por Valor Declarado</td>
+              <td class="px-3 py-2.5 text-slate-600">
+                Declarado: {{ envio().valorDeclarado | currency: 'COP':'symbol-narrow':'1.0-0' }}
+                ({{ envio().porcentajeValorDeclarado | number: '1.1-2' }}% sobre valor bruto)
+              </td>
+              <td class="px-3 py-2.5 text-right font-mono font-semibold">
+                {{ envio().cargoValorDeclarado | currency: 'COP':'symbol-narrow':'1.2-2' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="mt-5 flex justify-end">
+        <div class="w-full max-w-xs space-y-1.5 rounded-xl border border-slate-300 bg-slate-50 p-4 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-600">Valor Bruto:</span>
+            <span class="font-mono font-medium">{{ envio().valorBruto | currency: 'COP':'symbol-narrow':'1.2-2' }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Cargo Valor Declarado:</span>
+            <span class="font-mono font-medium">{{ envio().cargoValorDeclarado | currency: 'COP':'symbol-narrow':'1.2-2' }}</span>
+          </div>
+          <div class="flex justify-between border-t border-slate-200 pt-1.5">
+            <span class="font-semibold text-slate-700">Subtotal Liquidado:</span>
+            <span class="font-mono font-semibold">{{ envio().subtotal | currency: 'COP':'symbol-narrow':'1.2-2' }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-600">Impuesto IVA ({{ envio().porcentajeIva | number: '1.0-2' }}%):</span>
+            <span class="font-mono font-medium">{{ envio().valorIva | currency: 'COP':'symbol-narrow':'1.2-2' }}</span>
+          </div>
+          <div class="flex justify-between border-t-2 border-slate-900 pt-2 text-sm font-black text-slate-950">
+            <span>TOTAL A PAGAR:</span>
+            <span class="font-mono">{{ envio().totalPagar | currency: 'COP':'symbol-narrow':'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-6 border-t border-slate-200 pt-3 text-center text-[11px] text-slate-500">
+        Documento soporte generado por el módulo de Cadena de Valor Logística · Factura emitida exclusivamente a nombre del remitente.
+      </p>
+    </article>
+  </div>
+</div>

@@ -1,0 +1,49 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5" novalidate>
+  @if (errorMensaje(); as err) {
+    <div class="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+      {{ err }}
+    </div>
+  }
+
+  <div>
+    <label for="nombreUsuario" class="block text-xs font-semibold uppercase tracking-wide text-slate-700">
+      Usuario
+    </label>
+    <input
+      id="nombreUsuario"
+      type="text"
+      formControlName="nombreUsuario"
+      autocomplete="username"
+      placeholder="operador.logistico"
+      class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+    />
+    @if (form.controls.nombreUsuario.touched && form.controls.nombreUsuario.invalid) {
+      <p class="mt-1 text-xs text-red-600">El usuario es obligatorio.</p>
+    }
+  </div>
+
+  <div>
+    <label for="password" class="block text-xs font-semibold uppercase tracking-wide text-slate-700">
+      Contraseña
+    </label>
+    <input
+      id="password"
+      type="password"
+      formControlName="password"
+      autocomplete="current-password"
+      placeholder="••••••••"
+      class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-200"
+    />
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+      <p class="mt-1 text-xs text-red-600">La contraseña es obligatoria.</p>
+    }
+  </div>
+
+  <button
+    type="submit"
+    [disabled]="cargando()"
+    class="flex w-full items-center justify-center rounded-xl bg-slate-950 px-4 py-3 text-sm font-bold text-amber-400 shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    {{ cargando() ? 'Validando credenciales...' : 'Ingresar al sistema' }}
+  </button>
+</form>

@@ -1,0 +1,24 @@
+<div class="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 px-4 py-12">
+  <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-white p-8 shadow-2xl">
+    <div class="mb-6 text-center">
+      <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400 text-lg font-black text-slate-950 shadow">
+        IR
+      </div>
+      <h1 class="text-xl font-black tracking-tight text-slate-950">Inter Rapidísimo</h1>
+      <p class="mt-1 text-xs text-slate-500">
+        Acceso Seguro · Admisión, Liquidación y Facturación Logística
+      </p>
+    </div>
+
+    <app-login-form
+      [cargando]="cargando()"
+      [errorMensaje]="errorMensaje()"
+      (enviar)="iniciarSesion($event)"
+    />
+
+    <div class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-[11px] text-slate-600">
+      <p class="font-semibold text-slate-700">Autenticación JWT (Bearer)</p>
+      <p class="mt-0.5">Usuario de prueba sembrado: <code class="font-mono font-bold">operador.logistico</code></p>
+    </div>
+  </div>
+</div>

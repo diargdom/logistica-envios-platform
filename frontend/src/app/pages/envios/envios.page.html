@@ -1,0 +1,77 @@
+<div class="no-print space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-black tracking-tight text-slate-950">Admisión y Liquidación de Envíos</h1>
+      <p class="text-sm text-slate-600">
+        Capture los datos del remitente, destinatario y paquete con validación estricta y cálculo reactivo en vivo.
+      </p>
+    </div>
+  </div>
+
+  <!-- HU-04: Confirmación de venta con Número de Remesa y acciones de impresión -->
+  @if (envioConfirmado(); as venta) {
+    <section class="rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Venta Confirmada</p>
+          <h2 class="mt-1 text-xl font-black text-slate-950">
+            Número de Remesa asignado:
+            <span class="ml-1 rounded-lg bg-slate-950 px-3 py-1 font-mono text-amber-400">{{ venta.numeroRemesa }}</span>
+          </h2>
+          <p class="mt-2 text-xs text-slate-700">
+            Remitente (Titular Factura): <strong>{{ venta.remitente.nombreCompleto }}</strong> ·
+            Ruta: <strong>{{ venta.remitente.ciudadNombre }} → {{ venta.destinatario.ciudadNombre }}</strong> ·
+            Total pagado: <strong>{{ venta.totalPagar | currency: 'COP':'symbol-narrow':'1.2-2' }}</strong>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            (click)="abrirDocumento('remesa')"
+            class="rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-slate-800"
+          >
+            Imprimir Remesa
+          </button>
+          <button
+            type="button"
+            (click)="abrirDocumento('factura')"
+            class="rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-black text-slate-950 shadow-sm transition hover:bg-amber-300"
+          >
+            Generar Factura
+          </button>
+          <button
+            type="button"
+            (click)="nuevoEnvio()"
+            class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+          >
+            Nuevo envío
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (cargandoCatalogos() && !catalogosState.catalogosCargados()) {
+    <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+      Cargando catálogo de ciudades capitales y parámetros tarifarios desde la base de datos...
+    </div>
+  } @else {
+    <app-envio-form
+      [ciudades]="catalogosState.ciudades()"
+      [configuracion]="catalogosState.configuracion()"
+      [enviando]="registrando()"
+      [refrescandoTarifas]="refrescandoTarifas()"
+      (registrar)="registrarEnvio($event)"
+      (refrescarTarifas)="refrescarTarifasDesdeBd()"
+    />
+  }
+</div>
+
+@if (documentoActivo() === 'remesa' && envioConfirmado(); as venta) {
+  <app-documento-remesa [envio]="venta" (cerrar)="cerrarDocumento()" />
+}
+
+@if (documentoActivo() === 'factura' && envioConfirmado(); as venta) {
+  <app-documento-factura [envio]="venta" (cerrar)="cerrarDocumento()" />
+}
