@@ -14,7 +14,7 @@ public sealed class Usuario
 
     public Usuario(string nombreUsuario, string nombreCompleto, string rol, string passwordHash)
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         NombreUsuario = nombreUsuario.Trim().ToLowerInvariant();
         NombreCompleto = nombreCompleto.Trim();
         Rol = rol.Trim();

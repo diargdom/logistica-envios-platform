@@ -64,6 +64,6 @@ public sealed class ActualizarParametroNegocioUseCase(
             Clave: parametro.Clave,
             Valor: parametro.Valor,
             Descripcion: parametro.Descripcion,
-            FechaActualizacionUtc: parametro.FechaActualizacionUtc);
+            FechaActualizacionUtc: DateTime.SpecifyKind(parametro.FechaActualizacionUtc, DateTimeKind.Utc));
     }
 }

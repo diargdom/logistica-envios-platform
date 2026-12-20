@@ -88,7 +88,7 @@ public sealed class Envio
 
         return new Envio
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             FechaRegistroUtc = DateTime.UtcNow,
             UsuarioId = usuarioId,
             UsuarioRegistro = usuarioRegistro.Trim(),

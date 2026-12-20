@@ -97,7 +97,7 @@ internal static class EnvioMapper
     public static EnvioDetalleDto ADetalleDto(Envio envio) => new(
         Id: envio.Id,
         NumeroRemesa: envio.NumeroRemesa,
-        FechaRegistroUtc: envio.FechaRegistroUtc,
+        FechaRegistroUtc: DateTime.SpecifyKind(envio.FechaRegistroUtc, DateTimeKind.Utc),
         UsuarioRegistro: envio.UsuarioRegistro,
         Remitente: new PersonaEnvioResponseDto(
             TipoDocumento: envio.RemitenteTipoDocumento.ToString(),

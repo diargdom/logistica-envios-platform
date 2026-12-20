@@ -32,6 +32,11 @@ public sealed class ReporteVentasDapperRepository(ISqlConnectionFactory connecti
         using IDbConnection connection = connectionFactory.CrearConexion();
         CommandDefinition command = new CommandDefinition(SqlReporteVentas, cancellationToken: ct);
         IEnumerable<ReporteVentaItemDto> items = await connection.QueryAsync<ReporteVentaItemDto>(command);
-        return items.AsList();
+        return items
+            .Select(item => item with
+            {
+                FechaRegistroUtc = DateTime.SpecifyKind(item.FechaRegistroUtc, DateTimeKind.Utc)
+            })
+            .ToList();
     }
 }
