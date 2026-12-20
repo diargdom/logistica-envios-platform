@@ -1,0 +1,16 @@
+root = true
+
+[*.cs]
+# Regla obligatoria de equipo: Prohibir uso de 'var' (tipado explícito en todo el backend)
+csharp_style_var_for_built_in_types = false:error
+csharp_style_var_when_type_is_apparent = false:error
+csharp_style_var_elsewhere = false:error
+dotnet_diagnostic.IDE0007.severity = none
+dotnet_diagnostic.IDE0008.severity = error
+
+# Estilo general limpio
+indent_style = space
+indent_size = 4
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
