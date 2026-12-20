@@ -8,7 +8,9 @@ Aplicación web desarrollada en **Angular 22** con **Standalone Components por d
 frontend/src/
 ├── assets/images/
 ├── environments/
-│   └── environment.ts                       # URL base de la API (.NET 10)
+│   ├── environment.interface.ts             # Contrato tipado AppEnvironment
+│   ├── environment.ts                       # Configuración desarrollo (http://localhost:5155/api)
+│   └── environment.prod.ts                  # Configuración producción (/api vía fileReplacements)
 └── app/
     ├── api/
     │   ├── endpoints.ts                     # Rutas centralizadas de la API

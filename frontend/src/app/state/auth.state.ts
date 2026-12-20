@@ -1,7 +1,8 @@
 import { computed, effect, Injectable, signal } from '@angular/core';
+import { environment } from '../../environments/environment';
 import type { LoginResponse } from '../utils/models/logistica.models';
 
-const STORAGE_KEY = 'interrapidisimo_auth_session';
+const STORAGE_KEY = environment.authStorageKey;
 
 function cargarSesionInicial(): LoginResponse | null {
   try {
