@@ -1,5 +1,6 @@
 using FluentValidation;
 using InterRapidisimo.Logistica.Dominio.Exceptions;
+using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,6 +11,8 @@ namespace InterRapidisimo.Logistica.Api.ExceptionHandling;
 /// </summary>
 public sealed class GlobalExceptionHandler(
     IProblemDetailsService problemDetailsService,
+    ICorsService corsService,
+    ICorsPolicyProvider corsPolicyProvider,
     ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(
@@ -64,6 +67,15 @@ public sealed class GlobalExceptionHandler(
         {
             logger.LogWarning("Excepción controlada ({StatusCode}) en {Method} {Path}: {Message}",
                 statusCode, httpContext.Request.Method, httpContext.Request.Path, exception.Message);
+        }
+
+        // ExceptionHandlerMiddleware limpia los headers al capturar la excepción;
+        // re-aplicamos la política CORS oficial para que el navegador lea el ProblemDetails (400/401/422/500).
+        CorsPolicy? corsPolicy = await corsPolicyProvider.GetPolicyAsync(httpContext, "FrontendPolicy");
+        if (corsPolicy is not null)
+        {
+            CorsResult corsResult = corsService.EvaluatePolicy(httpContext, corsPolicy);
+            corsService.ApplyResult(corsResult, httpContext.Response);
         }
 
         ProblemDetails problemDetails = new ProblemDetails

@@ -28,6 +28,17 @@ export function normalizarErrorProblemDetails(
   body: unknown,
   raw: unknown,
 ): HttpNormalizedError {
+  if (statusCode === 0) {
+    return {
+      statusCode: 0,
+      title: 'Sin conexión con el servidor',
+      message:
+        'No fue posible conectar con el servidor. Verifique que el backend esté en ejecución.',
+      errors: null,
+      raw,
+    };
+  }
+
   if (esObjeto(body)) {
     const title = typeof body['title'] === 'string' ? body['title'] : undefined;
     const detail =

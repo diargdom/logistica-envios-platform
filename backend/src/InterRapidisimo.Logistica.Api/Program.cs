@@ -107,6 +107,7 @@ using (IServiceScope scope = app.Services.CreateScope())
     await seeder.SeedAsync();
 }
 
+app.UseCors("FrontendPolicy");
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
@@ -117,9 +118,11 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "Inter Rapidísimo Logística API v1");
     });
 }
+else
+{
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
-app.UseCors("FrontendPolicy");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
