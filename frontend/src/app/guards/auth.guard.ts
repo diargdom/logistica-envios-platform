@@ -11,7 +11,7 @@ export const authGuard: CanActivateFn = () => {
   }
 
   authState.cerrarSesion();
-  return router.createUrlTree(['/login']);
+  return router.createUrlTree(['/']);
 };
 
 export const guestGuard: CanActivateFn = () => {

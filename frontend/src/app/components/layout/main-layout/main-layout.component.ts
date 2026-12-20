@@ -20,6 +20,6 @@ export class MainLayoutComponent {
     this.authState.cerrarSesion();
     this.catalogosState.limpiar();
     this.notificacionState.limpiar();
-    void this.router.navigate(['/login']);
+    void this.router.navigate(['/']);
   }
 }

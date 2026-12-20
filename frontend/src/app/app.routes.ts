@@ -4,7 +4,7 @@ import { PAGES_ROUTES } from './pages/pages.routes';
 
 export const routes: Routes = [
   {
-    path: 'login',
+    path: '',
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./pages/login/login.page').then((m) => m.LoginPageComponent),

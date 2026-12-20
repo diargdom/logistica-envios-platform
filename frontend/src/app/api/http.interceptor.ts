@@ -40,7 +40,7 @@ export const authHttpInterceptor: HttpInterceptorFn = (req, next) => {
             'Sesión expirada',
             'Su sesión ha caducado o el token JWT no es válido. Inicie sesión nuevamente.',
           );
-          void router.navigate(['/login']);
+          void router.navigate(['/']);
         } else if (error.status === 0 || error.status >= 500) {
           notificacionState.mostrarError(
             normalizado.title ?? 'Error del servidor',
