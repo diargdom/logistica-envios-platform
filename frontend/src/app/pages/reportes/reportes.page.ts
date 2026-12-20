@@ -54,8 +54,10 @@ export class ReportesPageComponent implements OnInit {
     this.reporteHook.getInfo<ReporteVentaItem[]>(
       API_ENDPOINTS.reportes.ventas,
       (lista) => this.ventas.set(lista ?? []),
-      (err) =>
-        this.notificacionState.mostrarError('Error al consultar reporte de ventas', err.message),
+      (err) => {
+        if (err.statusCode === 401) return;
+        this.notificacionState.mostrarError('Error al consultar reporte de ventas', err.message);
+      },
     );
   }
 
@@ -71,11 +73,13 @@ export class ReportesPageComponent implements OnInit {
         this.envioSeleccionado.set(detalle);
         this.documentoActivo.set(tipo);
       },
-      (err) =>
+      (err) => {
+        if (err.statusCode === 401) return;
         this.notificacionState.mostrarError(
           `No fue posible cargar la remesa ${numeroRemesa}`,
           err.message,
-        ),
+        );
+      },
     );
   }
 

@@ -3,17 +3,21 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthState } from '../state/auth.state';
+import { CatalogosState } from '../state/catalogos.state';
 import { NotificacionState } from '../state/notificacion.state';
 import { normalizarErrorProblemDetails } from './http/http-response.handler';
+
+const RETRASO_REDIRECCION_401_MS = 3000;
 
 /**
  * Interceptor HTTP funcional:
  * 1. Adjunta automáticamente el header 'Authorization: Bearer <token>' en cada petición saliente.
- * 2. Gestiona automáticamente sesiones expiradas (HTTP 401) limpiando estado y redirigiendo a /login.
+ * 2. Gestiona sesiones expiradas (HTTP 401) matando sesión, mostrando modal con loader y redirigiendo al Login.
  * 3. Publica errores globales controlados (RFC 7807 ProblemDetails) en NotificacionState.
  */
 export const authHttpInterceptor: HttpInterceptorFn = (req, next) => {
   const authState = inject(AuthState);
+  const catalogosState = inject(CatalogosState);
   const notificacionState = inject(NotificacionState);
   const router = inject(Router);
 
@@ -35,12 +39,16 @@ export const authHttpInterceptor: HttpInterceptorFn = (req, next) => {
         const normalizado = normalizarErrorProblemDetails(error.status, error.error, error);
 
         if (error.status === 401 && !esLogin) {
-          authState.cerrarSesion();
-          notificacionState.mostrarError(
-            'Sesión expirada',
-            'Su sesión ha caducado o el token JWT no es válido. Inicie sesión nuevamente.',
-          );
-          void router.navigate(['/']);
+          if (authState.iniciarCierrePorExpiracion()) {
+            catalogosState.limpiar();
+            notificacionState.limpiar();
+
+            setTimeout(() => {
+              void router.navigate(['/']).finally(() => {
+                authState.finalizarCierrePorExpiracion();
+              });
+            }, RETRASO_REDIRECCION_401_MS);
+          }
         } else if (error.status === 0 || error.status >= 500) {
           notificacionState.mostrarError(
             normalizado.title ?? 'Error del servidor',

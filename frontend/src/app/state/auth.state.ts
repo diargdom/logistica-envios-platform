@@ -24,8 +24,10 @@ function cargarSesionInicial(): LoginResponse | null {
 @Injectable({ providedIn: 'root' })
 export class AuthState {
   private readonly _sesion = signal<LoginResponse | null>(cargarSesionInicial());
+  private readonly _sesionExpirando = signal<boolean>(false);
 
   readonly sesion = this._sesion.asReadonly();
+  readonly sesionExpirando = this._sesionExpirando.asReadonly();
   readonly token = computed(() => this._sesion()?.token ?? null);
   readonly nombreCompleto = computed(() => this._sesion()?.nombreCompleto ?? '');
   readonly nombreUsuario = computed(() => this._sesion()?.nombreUsuario ?? '');
@@ -50,10 +52,28 @@ export class AuthState {
   }
 
   establecerSesion(respuesta: LoginResponse): void {
+    this._sesionExpirando.set(false);
     this._sesion.set(respuesta);
   }
 
   cerrarSesion(): void {
     this._sesion.set(null);
+  }
+
+  /**
+   * Inicia una única transición controlada de cierre de sesión por HTTP 401
+   * evitando disparos duplicados cuando hay múltiples peticiones paralelas.
+   */
+  iniciarCierrePorExpiracion(): boolean {
+    if (this._sesionExpirando()) {
+      return false;
+    }
+    this._sesionExpirando.set(true);
+    this._sesion.set(null);
+    return true;
+  }
+
+  finalizarCierrePorExpiracion(): void {
+    this._sesionExpirando.set(false);
   }
 }

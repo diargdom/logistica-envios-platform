@@ -54,6 +54,7 @@ export class EnviosPageComponent implements OnInit {
         this.catalogosState.establecerCatalogos(ciudades, configuracion);
       },
       (err) => {
+        if (err.statusCode === 401) return;
         this.notificacionState.mostrarError('Error al cargar catálogos', err.message);
       },
     );
@@ -70,6 +71,7 @@ export class EnviosPageComponent implements OnInit {
         );
       },
       (err) => {
+        if (err.statusCode === 401) return;
         this.notificacionState.mostrarError('Error al actualizar tarifas', err.message);
       },
     );
@@ -90,6 +92,7 @@ export class EnviosPageComponent implements OnInit {
         this.envioFormRef()?.limpiarFormulario();
       },
       (err) => {
+        if (err.statusCode === 401) return;
         this.notificacionState.mostrarError(
           err.title ?? 'No fue posible registrar el envío',
           err.message,
